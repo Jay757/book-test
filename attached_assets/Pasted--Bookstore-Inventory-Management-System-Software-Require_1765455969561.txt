@@ -1,0 +1,169 @@
+# Bookstore Inventory Management System – Software Requirements Specification (SRS)
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+The purpose of this SRS is to define the requirements for a **Bookstore Inventory Management Software** designed to help bookstore owners efficiently manage books, stock movement, suppliers, and store data. This system does **not** include customer purchasing or e‑commerce features.
+
+### 1.2 Scope
+
+The software enables the bookstore to:
+
+* Maintain complete book records
+* Track stock levels and changes
+* Manage suppliers and purchase history
+* Generate inventory reports
+* Provide audit trail for user actions
+* Maintain system settings such as genres, publishers, and formats
+
+The system is intended for store owners and staff only.
+
+---
+
+## 2. Overall Description
+
+### 2.1 System Features
+
+* Web-based inventory dashboard
+* Role-based access control (Admin/Staff)
+* Centralized database for books, suppliers, and stock logs
+
+### 2.2 User Types
+
+* **Admin:** Full access
+* **Staff:** Limited access (no deletion, restricted settings)
+
+---
+
+## 3. Functional Requirements
+
+### 3.1 Book Inventory Management
+
+* Add new books with details: title, subtitle, author, genre, edition, ISBN, publisher, purchase price, MRP, selling price, pages, language, format (Paperback/Hardcover), print year.
+* Upload book cover image.
+* Edit book information.
+* Archive or delete books.
+* Categorize books by genre, publisher, and format.
+* Track real-time stock quantity.
+* Mark books as **Low Stock** or **Out of Stock**.
+* Bulk upload and bulk update using CSV.
+
+### 3.2 Stock Movement Management
+
+* Add stock for a specific book (Stock-In).
+* Reduce stock for damaged or removed books (Stock-Out).
+* Log every stock movement with:
+
+  * Quantity
+  * Date/time
+  * Action type
+  * Reason
+  * User who made the change
+* Automatically recalculate available stock.
+* Show stock history for each book.
+
+### 3.3 Supplier Management
+
+* Add supplier details: name, phone, address, email, GST (optional).
+* Create purchase orders.
+* Add received stock against suppliers.
+* View supplier-wise purchase history.
+* Track outstanding stock orders.
+
+### 3.4 Dashboard
+
+* Total books in inventory.
+* Total unique titles.
+* Total stock value (purchase value + MRP value).
+* Recently added books.
+* Low-stock alerts.
+* Recent stock-in / stock-out logs.
+* Quick search bar.
+
+### 3.5 Search and Filters
+
+* Search books by:
+
+  * Title
+  * Author
+  * Publisher
+  * ISBN
+  * Genre
+* Filter books by:
+
+  * In Stock / Out of Stock
+  * Genre
+  * Publisher
+  * Format
+  * Low Stock
+
+### 3.6 Reporting
+
+* Daily / Weekly / Monthly stock movement report.
+* Top stocked books.
+* Slow-moving books.
+* Stock valuation report.
+* Supplier purchase report.
+* Export reports as CSV.
+
+### 3.7 User & Access Control
+
+* Create admin and staff users.
+* Staff cannot delete records or modify system settings.
+* Password-protected login.
+* Activity logs for:
+
+  * Book edits
+  * Stock changes
+  * Supplier updates
+
+### 3.8 System Settings
+
+* Manage genres.
+* Manage publishers.
+* Manage book formats.
+* Customize low-stock alert level.
+* Backup and restore database.
+
+---
+
+## 4. Non-functional Requirements
+
+### 4.1 Performance
+
+* Search results should load within 2 seconds.
+* Dashboard should load within 3 seconds.
+
+### 4.2 Security
+
+* All user authentication must be encrypted.
+* Role-based permissions enforced for each module.
+
+### 4.3 Usability
+
+* Clean UI with fast navigation.
+* Mobile-friendly layout.
+
+### 4.4 Reliability
+
+* System must not lose data during stock updates.
+* Database backups available.
+
+### 4.5 Scalability
+
+* Should support up to 50,000 books and millions of stock logs.
+
+---
+
+## 5. Future Enhancements (Not in current scope)
+
+* Billing/POS system
+* Customer purchase tracking
+* Barcode scanning & label printing
+* Multi-store inventory sync
+* Online sales integrations
+
+---
+
+# End of SRS
