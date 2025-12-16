@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { 
   Card, 
   CardContent, 
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { 
   ArrowUpRight, 
   ArrowDownRight, 
@@ -24,18 +26,49 @@ import {
   Package,
   LogOut
 } from "lucide-react";
-import { MOCK_BOOKS, MOCK_LOGS } from "@/lib/mock-data";
+import { dashboardApi, stockApi } from "@/lib/api";
+import { format } from "date-fns";
 
 export default function Dashboard() {
-  const totalBooks = MOCK_BOOKS.length;
-  const lowStockBooks = MOCK_BOOKS.filter(b => b.status === "Low Stock" || b.status === "Out of Stock").length;
-  const totalStock = MOCK_BOOKS.reduce((acc, b) => acc + b.stock, 0);
-  const totalValue = MOCK_BOOKS.reduce((acc, b) => acc + (b.price * b.stock), 0);
+  const { data: stats, isLoading: statsLoading } = useQuery({
+    queryKey: ["dashboard-stats"],
+    queryFn: () => dashboardApi.getStats(),
+  });
+
+  const { data: recentLogs = [], isLoading: logsLoading } = useQuery({
+    queryKey: ["stock-logs"],
+    queryFn: () => stockApi.getLogs(),
+  });
+
+  const recentLogsLimited = recentLogs.slice(0, 5);
+
+  if (statsLoading) {
+    return (
+      <div className="space-y-8">
+        <div>
+          <h2 className="text-3xl font-serif font-bold tracking-tight text-foreground">Dashboard</h2>
+          <p className="text-muted-foreground mt-1">Overview of your bookstore inventory and recent movements.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-4 w-24" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-16" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-3xl font-serif font-bold tracking-tight text-foreground">Dashboard</h2>
+        <h2 className="text-3xl font-serif font-bold tracking-tight text-foreground" data-testid="text-dashboard-title">Dashboard</h2>
         <p className="text-muted-foreground mt-1">Overview of your bookstore inventory and recent movements.</p>
       </div>
 
@@ -46,9 +79,9 @@ export default function Dashboard() {
             <Book className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalBooks}</div>
+            <div className="text-2xl font-bold" data-testid="text-total-books">{stats?.totalBooks || 0}</div>
             <p className="text-xs text-muted-foreground mt-1">
-              Across {new Set(MOCK_BOOKS.map(b => b.genre)).size} genres
+              Unique titles in inventory
             </p>
           </CardContent>
         </Card>
@@ -59,7 +92,7 @@ export default function Dashboard() {
             <AlertTriangle className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-destructive">{lowStockBooks}</div>
+            <div className="text-2xl font-bold text-destructive" data-testid="text-low-stock">{stats?.lowStockBooks || 0}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Requires immediate attention
             </p>
@@ -72,7 +105,7 @@ export default function Dashboard() {
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalStock}</div>
+            <div className="text-2xl font-bold" data-testid="text-total-stock">{stats?.totalStock || 0}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Physical units in store
             </p>
@@ -85,7 +118,7 @@ export default function Dashboard() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">${totalValue.toLocaleString()}</div>
+            <div className="text-2xl font-bold" data-testid="text-total-value">${parseFloat(stats?.totalValue || "0").toLocaleString()}</div>
             <p className="text-xs text-muted-foreground mt-1">
               Based on retail price
             </p>
@@ -100,35 +133,47 @@ export default function Dashboard() {
             <CardDescription>Latest inventory changes and adjustments</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Book</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Qty</TableHead>
-                  <TableHead className="text-right">Date</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {MOCK_LOGS.map((log) => (
-                  <TableRow key={log.id}>
-                    <TableCell className="font-medium">{log.bookTitle}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={
-                        log.action === "Stock-In" 
-                          ? "bg-accent/20 text-accent-foreground border-accent/30" 
-                          : "bg-destructive/10 text-destructive border-destructive/20"
-                      }>
-                        {log.action === "Stock-In" ? <ArrowDownRight className="mr-1 h-3 w-3" /> : <ArrowUpRight className="mr-1 h-3 w-3" />}
-                        {log.action}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{log.quantity}</TableCell>
-                    <TableCell className="text-right text-muted-foreground">{log.date}</TableCell>
+            {logsLoading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : recentLogsLimited.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                No stock movements recorded yet
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Book</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Qty</TableHead>
+                    <TableHead className="text-right">Date</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {recentLogsLimited.map((log) => (
+                    <TableRow key={log.id}>
+                      <TableCell className="font-medium">{log.bookTitle}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={
+                          log.action === "Stock-In" 
+                            ? "bg-accent/20 text-accent-foreground border-accent/30" 
+                            : "bg-destructive/10 text-destructive border-destructive/20"
+                        }>
+                          {log.action === "Stock-In" ? <ArrowDownRight className="mr-1 h-3 w-3" /> : <ArrowUpRight className="mr-1 h-3 w-3" />}
+                          {log.action}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{log.quantity}</TableCell>
+                      <TableCell className="text-right text-muted-foreground text-xs">
+                        {format(new Date(log.createdAt), "MMM dd, HH:mm")}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </CardContent>
         </Card>
 
@@ -138,13 +183,13 @@ export default function Dashboard() {
             <CardDescription>Common tasks and operations</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Button className="w-full justify-start" size="lg">
+            <Button className="w-full justify-start" size="lg" data-testid="button-add-book">
               <Book className="mr-2 h-4 w-4" /> Add New Book
             </Button>
-            <Button variant="outline" className="w-full justify-start" size="lg">
+            <Button variant="outline" className="w-full justify-start" size="lg" data-testid="button-stock-in">
               <Package className="mr-2 h-4 w-4" /> Record Stock In
             </Button>
-            <Button variant="outline" className="w-full justify-start" size="lg">
+            <Button variant="outline" className="w-full justify-start" size="lg" data-testid="button-stock-out">
               <LogOut className="mr-2 h-4 w-4" /> Record Stock Out
             </Button>
           </CardContent>
