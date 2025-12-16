@@ -1,4 +1,8 @@
 import { drizzle } from "drizzle-orm/node-postgres";
+import fs from "fs";
+import path from "path";
+import dotenv from "dotenv";
+dotenv.config();
 import { Pool } from "pg";
 import { eq, desc, sql, and, gte, lte } from "drizzle-orm";
 import { 
@@ -18,8 +22,10 @@ import {
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
-
 const db = drizzle(pool);
 
 export interface IStorage {
