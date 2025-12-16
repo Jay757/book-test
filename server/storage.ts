@@ -89,15 +89,17 @@ export class DbStorage implements IStorage {
   }
 
   async createBook(book: InsertBook): Promise<Book> {
-    const status = book.stock > book.minStock 
+    const stock = book.stock ?? 0;
+    const minStock = book.minStock ?? 10;
+    const status = stock > minStock 
       ? "In Stock" 
-      : book.stock > 0 
+      : stock > 0 
       ? "Low Stock" 
       : "Out of Stock";
 
     const result = await db
       .insert(books)
-      .values({ ...book, status })
+      .values({ ...book, stock, minStock, status })
       .returning();
     return result[0];
   }
