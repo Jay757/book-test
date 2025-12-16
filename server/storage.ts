@@ -108,8 +108,8 @@ export class DbStorage implements IStorage {
     if (book.stock !== undefined || book.minStock !== undefined) {
       const currentBook = await this.getBook(id);
       if (currentBook) {
-        const newStock = book.stock ?? currentBook.stock;
-        const newMinStock = book.minStock ?? currentBook.minStock;
+        const newStock = book.stock !== undefined ? book.stock : currentBook.stock;
+        const newMinStock = book.minStock !== undefined ? book.minStock : currentBook.minStock;
         updateData.status = newStock > newMinStock 
           ? "In Stock" 
           : newStock > 0 
